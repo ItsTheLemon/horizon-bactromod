@@ -1,0 +1,230 @@
+id = "bactromod"
+name = "BactroMod"
+version = "4.2.0"
+authors = ["Bactrosaurus (original)", "ItsTheLemon (Horizon port)"]
+license = "LGPL-3.0-or-later"
+api = "0.2"
+side = "client"
+capabilities = ["registries"]
+description = "Small visual fixes: lower fire and shield, no pumpkin blur, item size, brightness and fog switches. Unofficial Horizon port of BactroMod by Bactrosaurus, https://github.com/Bactrosaurus/bactromod."
+credits = "Original mod: BactroMod by Bactrosaurus, https://modrinth.com/mod/bactromod"
+homepage = "https://github.com/ItsTheLemon/horizon-bactromod"
+
+[native]
+game = "26.4.1"
+horizon = "ee172b7b26ebc080a62d0914363e5e3c4de68c84"
+mixins = "4b21053b491513f3991272cca1898e39889de06c"
+
+# fullbright
+[[native.mixin]]
+id = "brightness"
+target = "horizon_client::game::end::Game<'_>::end_flash_sky"
+kind = "RETURN"
+helper = "src/mixins/brightness.rs"
+bindings = [
+    { name = "value", ty = "()", value = "$value" },
+    { name = "sky", ty = "&mut horizon_client::environment::Sky", value = "&mut *sky" },
+]
+
+# nightvision
+[[native.mixin]]
+id = "night_vision"
+target = "horizon_client::game::sculk::Game<'_>::night_vision_intensity"
+kind = "RETURN"
+helper = "src/mixins/night_vision.rs"
+bindings = [
+    { name = "value", ty = "f32", value = "$value" },
+    { name = "game", ty = "&Game<'_>", value = "self" },
+]
+
+# nightvision, the fog colour
+[[native.mixin]]
+id = "fog_night_vision"
+target = "horizon_client::game::render_tick::Game<'_>::fog_night_vision"
+kind = "RETURN"
+helper = "src/mixins/fog_night_vision.rs"
+bindings = [
+    { name = "value", ty = "f32", value = "$value" },
+]
+
+# nopumpkinblur
+[[native.mixin]]
+id = "pumpkin"
+target = "horizon_client::game::render_tick::Game<'_>::screen_quads"
+kind = "MODIFY_EXPRESSION_VALUE"
+selector = "self.equipment_overlays()"
+require = 1
+ordinal = 0
+helper = "src/mixins/pumpkin.rs"
+bindings = [
+    { name = "value", ty = "Vec<String>", value = "$value" },
+    { name = "game", ty = "&Game<'_>", value = "self" },
+]
+
+# lowfire
+[[native.mixin]]
+id = "fire"
+target = "horizon_client::game::pvp::Game<'_>::pvp_fire_lower"
+kind = "RETURN"
+helper = "src/mixins/fire.rs"
+bindings = [
+    { name = "value", ty = "f32", value = "$value" },
+]
+
+# fog
+[[native.mixin]]
+id = "fog"
+target = "horizon_client::game::render_tick::Game<'_>::frame_fog"
+kind = "AFTER_CALL"
+selector = "horizon_client::fog::setup_fog"
+require = 1
+ordinal = 0
+result = "FogData"
+helper = "src/mixins/fog.rs"
+bindings = [
+    { name = "fog", ty = "&mut FogData", value = "$result_mut" },
+    { name = "input", ty = "&FogInputs<'_>", value = "$local_ref:input:0" },
+]
+
+# boatmap
+[[native.mixin]]
+id = "boat_map_before"
+target = "horizon_client::game::hand::Game<'_>::tick_hand"
+kind = "HEAD"
+helper = "src/mixins/boat_map_before.rs"
+bindings = [
+    { name = "game", ty = "&Game<'_>", value = "&*self" },
+]
+
+[[native.mixin]]
+id = "boat_map"
+target = "horizon_client::game::render_tick::Game<'_>::tick_frame_visuals"
+kind = "HEAD"
+helper = "src/mixins/boat_map.rs"
+bindings = [
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+]
+
+# riptidetridentshield
+[[native.mixin]]
+id = "riptide"
+target = "horizon_client::game::frame_geometry::Game<'_>::hand_geometry"
+kind = "AFTER_CALL"
+selector = "self.player.as_ref().is_some_and"
+require = 2
+ordinal = 1
+result = "bool"
+helper = "src/mixins/riptide.rs"
+bindings = [
+    { name = "spinning", ty = "&mut bool", value = "$result_mut" },
+    { name = "game", ty = "&Game<'_>", value = "&*self" },
+]
+
+# itemscaling and lowshield, the item
+[[native.mixin]]
+id = "holding"
+target = "horizon_client::game::frame_geometry::Game<'_>::hand_geometry"
+kind = "MODIFY_ARG"
+selector = "self.rendered_item_id"
+require = 1
+ordinal = 0
+argument = 0
+helper = "src/mixins/holding.rs"
+bindings = [
+    { name = "value", ty = "&str", value = "$value" },
+]
+
+# itemscaling and lowshield, the pose
+[[native.mixin]]
+id = "held_pose"
+target = "horizon_client::game::frame_geometry::Game<'_>::hand_geometry"
+kind = "MODIFY_ARG"
+selector = "self.submit_item_world"
+require = 1
+ordinal = 0
+argument = 1
+helper = "src/mixins/held_pose.rs"
+bindings = [
+    { name = "value", ty = "glam::Mat4", value = "$value" },
+]
+
+# noopgmswitcher
+[[native.mixin]]
+id = "gamemode_keys"
+target = "horizon_client::game::debug_keys::Game<'_>::run_debug_action"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/gamemode_keys.rs"
+bindings = [
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+    { name = "action", ty = "DebugAction", value = "action" },
+    { name = "shift", ty = "bool", value = "shift" },
+]
+
+# noopgmswitcher, the choice
+[[native.mixin]]
+id = "gamemode_apply"
+target = "horizon_client::game::gamemode_switcher::Game<'_>::close_gamemode_switcher"
+kind = "MODIFY_EXPRESSION_VALUE"
+selector = "self.gamemaster()"
+require = 1
+ordinal = 0
+helper = "src/mixins/gamemode_apply.rs"
+bindings = [
+    { name = "value", ty = "bool", value = "$value" },
+]
+
+# the settings button
+[[native.mixin]]
+id = "credits_page"
+target = "horizon_client::game::native_hooks::screen_widgets::Game<'_>::native_screen_widgets"
+kind = "HEAD"
+helper = "src/mixins/credits_page.rs"
+bindings = [
+    { name = "game", ty = "&Game<'_>", value = "self" },
+]
+
+# the settings button, pressed
+[[native.mixin]]
+id = "credits_open"
+target = "horizon_client::game::native_hooks::screen_widgets::Game<'_>::press_screen_widget"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/credits_open.rs"
+bindings = [
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+]
+
+# the Config button
+[[native.mixin]]
+id = "open_config_screen"
+target = "horizon_client::game::native_hooks::Game<'_>::native_settings_refresh"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/open_config_screen.rs"
+bindings = [
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+    { name = "i", ty = "usize", value = "i" },
+]
+
+# ... and closing it goes back
+[[native.mixin]]
+id = "close_config_screen"
+target = "horizon_client::game::native_hooks::Game<'_>::close_mod_screen"
+kind = "HEAD"
+cancellable = true
+helper = "src/mixins/close_config_screen.rs"
+bindings = [
+    { name = "game", ty = "&mut Game<'_>", value = "&mut *self" },
+]
+
+# the screens pause
+[[native.mixin]]
+id = "pauses_game"
+target = "horizon_client::game::pointer_capture::Game<'_>::pauses_game"
+kind = "RETURN"
+helper = "src/mixins/pauses_game.rs"
+bindings = [
+    { name = "game", ty = "&Game<'_>", value = "self" },
+    { name = "value", ty = "bool", value = "$value" },
+]
