@@ -8,7 +8,7 @@ A port of the Fabric mod [BactroMod](https://modrinth.com/mod/bactromod) by **Ba
 
 **This is a 1:1 port, not a lookalike.** It is translated from the original mod's own source code, not a new mod inspired by it. The goal is that you get the same mod people play on Fabric: the same features, the same screens and the same settings. Anything that still differs is listed under [Differences from the Fabric mod](#differences-from-the-fabric-mod).
 
-![The settings screen](screenshots/config.jpg)
+![Shield, fire and pumpkin without and with the mod](screenshots/compare.gif)
 
 ## Download
 
@@ -47,6 +47,16 @@ BactroMod collects fixes for these in one settings screen. Fire and shield sit l
 3. Move a slider or press a switch. Each change is used and saved at once.
 4. Press **Item Scaling** to make single items smaller in your hand.
 5. Before you raise the brightness or hide fog on a server, check its rules.
+
+## Screenshots
+
+Taken in game with this port, on Minecraft 26.4.1.
+
+![Standing in fire without and with the mod](screenshots/compare.jpg)
+*Standing in fire without and with the mod*
+
+![The settings screen](screenshots/config.jpg)
+*The settings screen*
 
 ## Settings
 
