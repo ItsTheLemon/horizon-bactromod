@@ -14,6 +14,7 @@ A port of the Fabric mod [BactroMod](https://modrinth.com/mod/bactromod) by **Ba
 
 | Minecraft | Made for | Release | File |
 | --- | --- | --- | --- |
+| **26.4.1** | Horizon Nightly 2026-12-25 (`0342a42`) | [4.2.0-h1](https://github.com/ItsTheLemon/horizon-bactromod/releases/tag/v4.2.0-h1) | [bactromod-4.2.0-h1.hmod](https://github.com/ItsTheLemon/horizon-bactromod/releases/download/v4.2.0-h1/bactromod-4.2.0-h1.hmod) |
 | **26.4.1** | Horizon Nightly 2026-12-24 (`ee172b7`) | [4.2.0](https://github.com/ItsTheLemon/horizon-bactromod/releases/tag/v4.2.0) | [bactromod-4.2.0.hmod](https://github.com/ItsTheLemon/horizon-bactromod/releases/download/v4.2.0/bactromod-4.2.0.hmod) |
 | **26.3** | Horizon Nightly 2026-12-20 (`c666da0`) | [4.2.0-26.3](https://github.com/ItsTheLemon/horizon-bactromod/releases/tag/v4.2.0-26.3) | [bactromod-4.2.0-26.3.hmod](https://github.com/ItsTheLemon/horizon-bactromod/releases/download/v4.2.0-26.3/bactromod-4.2.0-26.3.hmod) |
 
